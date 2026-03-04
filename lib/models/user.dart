@@ -3,6 +3,7 @@ class User {
   final String name;
   final String email;
   final String phone;
+  final String pin;
   final double balance;
   final String createdAt;
 
@@ -11,6 +12,7 @@ class User {
     required this.name,
     required this.email,
     required this.phone,
+    required this.pin,
     required this.balance,
     required this.createdAt,
   });
@@ -21,6 +23,7 @@ class User {
       name: json['name'] ?? '',
       email: json['email'] ?? '',
       phone: json['phone'] ?? '',
+      pin: json['pin'] ?? '',
       balance: (json['balance'] ?? 0.0).toDouble(),
       createdAt: json['createdAt'] ?? '',
     );
@@ -32,6 +35,7 @@ class User {
       'name': name,
       'email': email,
       'phone': phone,
+      'pin': pin,
       'balance': balance,
       'createdAt': createdAt,
     };
@@ -42,6 +46,7 @@ class User {
     String? name,
     String? email,
     String? phone,
+    String? pin,
     double? balance,
     String? createdAt,
   }) {
@@ -50,6 +55,7 @@ class User {
       name: name ?? this.name,
       email: email ?? this.email,
       phone: phone ?? this.phone,
+      pin: pin ?? this.pin,
       balance: balance ?? this.balance,
       createdAt: createdAt ?? this.createdAt,
     );

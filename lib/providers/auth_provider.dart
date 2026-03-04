@@ -1,17 +1,21 @@
 import 'package:flutter/foundation.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
+import '../services/pin_service.dart';
 
 class AuthProvider with ChangeNotifier {
   final AuthService _authService = AuthService();
+  final PinService _pinService = PinService();
   
   User? _user;
   bool _isLoading = false;
   String? _error;
+  String? _generatedPin;
 
   User? get user => _user;
   bool get isLoading => _isLoading;
   String? get error => _error;
+  String? get generatedPin => _generatedPin;
   bool get isAuthenticated => _user != null;
 
   Future<void> register(String name, String email, String phone, String password) async {
@@ -20,6 +24,25 @@ class AuthProvider with ChangeNotifier {
 
     try {
       _user = await _authService.register(name, email, phone, password);
+      
+      // Générer et afficher le PIN pour la démo
+      final plainPin = _pinService.generatePin();
+      _generatedPin = plainPin;
+      
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> loginWithPin(String phone, String pin) async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      _user = await _authService.loginWithPin(phone, pin);
       notifyListeners();
     } catch (e) {
       _setError(e.toString());
@@ -49,6 +72,7 @@ class AuthProvider with ChangeNotifier {
     try {
       await _authService.logout();
       _user = null;
+      _generatedPin = null;
       notifyListeners();
     } catch (e) {
       _setError(e.toString());
@@ -88,5 +112,10 @@ class AuthProvider with ChangeNotifier {
 
   void clearError() {
     _clearError();
+  }
+
+  void clearGeneratedPin() {
+    _generatedPin = null;
+    notifyListeners();
   }
 }

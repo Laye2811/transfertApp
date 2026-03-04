@@ -105,7 +105,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${authProvider.user?.balance.toStringAsFixed(2) ?? '0.00'} €',
+                          '${authProvider.user?.balance.toStringAsFixed(2) ?? '0.00'} FCFA',
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -167,7 +167,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                           controller: _amountController,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            hintText: '0.00 €',
+                            hintText: '0.00 FCFA',
                             prefixIcon: const Icon(Icons.euro),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),

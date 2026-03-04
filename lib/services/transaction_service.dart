@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import '../models/transaction.dart';
 import '../models/user.dart';
-import 'auth_service.dart';
+import '../services/auth_service.dart';
 
 class TransactionService {
   static final TransactionService _instance = TransactionService._internal();
@@ -93,6 +93,7 @@ class TransactionService {
         name: 'Utilisateur',
         email: 'user@example.com',
         phone: phone,
+        pin: '',
         balance: 0.0,
         createdAt: DateTime.now().toIso8601String(),
       ),

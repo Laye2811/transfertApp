@@ -14,10 +14,11 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
 
   late List<Widget> _screens;
+  late TabController _tabController;
 
   @override
   void initState() {
@@ -29,15 +30,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
       const ProfileScreen(),
     ];
     
+    _tabController = TabController(length: 4, vsync: this);
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TransactionProvider>(context, listen: false).loadTransactions();
     });
   }
 
   @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _navigateToTab(int index) {
+    setState(() {
+      _currentIndex = index;
+      _tabController.animateTo(index);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: TabBarView(
+        controller: _tabController,
+        children: _screens,
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -54,6 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onTap: (index) {
             setState(() {
               _currentIndex = index;
+              _tabController.animateTo(index);
             });
           },
           selectedItemColor: Colors.blue[600],
@@ -93,7 +113,7 @@ class _HomeTab extends StatelessWidget {
       builder: (context, authProvider, child) {
         return Consumer<TransactionProvider>(
           builder: (context, transactionProvider, child) {
-            return SafeArea(
+            return SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
@@ -167,7 +187,7 @@ class _HomeTab extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '${authProvider.user?.balance.toStringAsFixed(2) ?? '0.00'} €',
+                            '${authProvider.user?.balance.toStringAsFixed(2) ?? '0.00'} FCFA',
                             style: const TextStyle(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
@@ -194,7 +214,9 @@ class _HomeTab extends StatelessWidget {
                             title: 'Envoyer',
                             color: Colors.green,
                             onTap: () {
-                              DefaultTabController.of(context)?.animateTo(1);
+                              // Naviguer vers l'onglet d'envoi
+                              final dashboardState = context.findAncestorStateOfType<_DashboardScreenState>();
+                              dashboardState?._navigateToTab(1);
                             },
                           ),
                         ),
@@ -205,7 +227,9 @@ class _HomeTab extends StatelessWidget {
                             title: 'Historique',
                             color: Colors.orange,
                             onTap: () {
-                              DefaultTabController.of(context)?.animateTo(2);
+                              // Naviguer vers l'onglet d'historique
+                              final dashboardState = context.findAncestorStateOfType<_DashboardScreenState>();
+                              dashboardState?._navigateToTab(2);
                             },
                           ),
                         ),
@@ -220,7 +244,9 @@ class _HomeTab extends StatelessWidget {
                             title: 'Profil',
                             color: Colors.purple,
                             onTap: () {
-                              DefaultTabController.of(context)?.animateTo(3);
+                              // Naviguer vers l'onglet de profil
+                              final dashboardState = context.findAncestorStateOfType<_DashboardScreenState>();
+                              dashboardState?._navigateToTab(3);
                             },
                           ),
                         ),
@@ -391,7 +417,7 @@ class _TransactionCard extends StatelessWidget {
             ),
           ),
           Text(
-            '${isSend ? '-' : '+'}${transaction.amount.toStringAsFixed(2)} €',
+            '${isSend ? '-' : '+'}${transaction.amount.toStringAsFixed(2)} FCFA',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: isSend ? Colors.red[600] : Colors.green[600],

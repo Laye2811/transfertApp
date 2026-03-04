@@ -238,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Row(
                               children: [
                                 Text(
-                                  '${authProvider.user?.balance.toStringAsFixed(2) ?? '0.00'} €',
+                                  '${authProvider.user?.balance.toStringAsFixed(2) ?? '0.00'} FCFA',
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,

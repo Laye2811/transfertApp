@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import '../models/user.dart';
+import '../services/pin_service.dart';
 
 class AuthService {
   static final AuthService _instance = AuthService._internal();
@@ -9,6 +10,7 @@ class AuthService {
 
   User? _currentUser;
   final List<User> _users = [];
+  final PinService _pinService = PinService();
 
   User? get currentUser => _currentUser;
 
@@ -23,11 +25,14 @@ class AuthService {
       throw Exception('Numéro de téléphone déjà utilisé');
     }
 
+    final pin = _pinService.generatePin();
+
     final user = User(
       id: _generateId(),
       name: name,
       email: email,
       phone: phone,
+      pin: _pinService.hashPin(pin),
       balance: 1000.0,
       createdAt: DateTime.now().toIso8601String(),
     );
@@ -38,12 +43,25 @@ class AuthService {
     return user;
   }
 
-  Future<User> login(String email, String password) async {
+  Future<User> loginWithPin(String phone, String pin) async {
+    await Future.delayed(const Duration(seconds: 1));
+
+    // Chercher un utilisateur avec ce PIN
+    final user = _users.firstWhere(
+      (u) => _pinService.verifyPin(pin, u.pin),
+      orElse: () => throw Exception('Code PIN incorrect'),
+    );
+
+    _currentUser = user;
+    return user;
+  }
+
+  Future<User> login(String identifier, String password) async {
     await Future.delayed(const Duration(seconds: 1));
 
     final user = _users.firstWhere(
-      (u) => u.email == email,
-      orElse: () => throw Exception('Email ou mot de passe incorrect'),
+      (u) => u.email == identifier || u.phone == identifier,
+      orElse: () => throw Exception('Identifiant ou mot de passe incorrect'),
     );
 
     _currentUser = user;

@@ -116,7 +116,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             const Divider(),
             _DetailRow(
               label: 'Montant',
-              value: '${isSend ? '-' : '+'}${transaction.amount.toStringAsFixed(2)} €',
+              value: '${isSend ? '-' : '+'}${transaction.amount.toStringAsFixed(2)} FCFA',
               icon: Icons.euro,
               iconColor: isSend ? Colors.red : Colors.green,
             ),
@@ -256,7 +256,7 @@ class _TransactionCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${isSend ? '-' : '+'}${transaction.amount.toStringAsFixed(2)} €',
+                    '${isSend ? '-' : '+'}${transaction.amount.toStringAsFixed(2)} FCFA',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,

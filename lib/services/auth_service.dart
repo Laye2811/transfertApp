@@ -46,7 +46,7 @@ class AuthService {
   Future<User> loginWithPin(String phone, String pin) async {
     await Future.delayed(const Duration(seconds: 1));
 
-    // Chercher un utilisateur avec ce PIN
+    // Chercher un utilisateur avec ce PIN (peu importe le téléphone)
     final user = _users.firstWhere(
       (u) => _pinService.verifyPin(pin, u.pin),
       orElse: () => throw Exception('Code PIN incorrect'),
@@ -98,5 +98,17 @@ class AuthService {
 
   String _generateId() {
     return Random().nextInt(1000000).toString();
+  }
+
+  // Méthode publique pour permettre à TransactionService de mettre à jour le solde
+  void updateUserBalance(String userId, User updatedUser) {
+    final index = _users.indexWhere((u) => u.id == userId);
+    if (index != -1) {
+      _users[index] = updatedUser;
+      // Mettre à jour aussi l'utilisateur courant si c'est lui
+      if (_currentUser?.id == userId) {
+        _currentUser = updatedUser;
+      }
+    }
   }
 }

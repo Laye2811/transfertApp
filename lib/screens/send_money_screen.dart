@@ -168,7 +168,6 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             hintText: '0.00 FCFA',
-                            prefixIcon: const Icon(Icons.euro),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),

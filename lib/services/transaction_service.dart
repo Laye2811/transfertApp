@@ -39,6 +39,7 @@ class TransactionService {
       throw Exception('Impossible de vous envoyer de l\'argent à vous-même');
     }
 
+    // Créer la transaction
     final transaction = Transaction(
       id: _generateId(),
       senderId: currentUser.id,
@@ -53,8 +54,21 @@ class TransactionService {
 
     _transactions.add(transaction);
 
-    _updateUserBalance(currentUser.id, currentUser.balance - amount);
-    _updateUserBalance(receiver.id, receiver.balance + amount);
+    // Mettre à jour les soldes dans AuthService ET TransactionService
+    final authService = AuthService();
+    
+    // Mettre à jour le solde de l'expéditeur
+    final updatedSender = currentUser.copyWith(balance: currentUser.balance - amount);
+    authService.updateUserBalance(currentUser.id, updatedSender);
+    _updateUserBalance(currentUser.id, updatedSender.balance);
+    
+    // Mettre à jour le solde du destinataire
+    final updatedReceiver = receiver.copyWith(balance: receiver.balance + amount);
+    authService.updateUserBalance(receiver.id, updatedReceiver);
+    _updateUserBalance(receiver.id, updatedReceiver.balance);
+
+    print('Solde expéditeur mis à jour: ${updatedSender.balance}');
+    print('Solde destinataire mis à jour: ${updatedReceiver.balance}');
 
     return transaction;
   }
